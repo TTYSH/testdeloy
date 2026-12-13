@@ -6,12 +6,14 @@ if (fs.existsSync(envPath) && typeof process.loadEnvFile === "function") {
     process.loadEnvFile(envPath);
 }
 
+const rawUri = (process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/bookworm").trim().replace(/^["']|["']$/g, "");
+
 const config = {
     app: {
         port: process.env.PORT || 3000,
     },
     db: {
-        uri: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/bookworm"
+        uri: rawUri
     }
 };
 

@@ -20,7 +20,20 @@ app.use(async (req, res, next) => {
         next();
     } catch (error) {
         console.error("Không thể kết nối đến MongoDB:", error);
-        res.status(500).json({ message: "Không thể kết nối cơ sở dữ liệu." });
+        res.status(500).json({
+            message: "Không thể kết nối cơ sở dữ liệu.",
+            error: error.message,
+            hasMongoUri: Boolean(process.env.MONGODB_URI),
+        });
+    }
+});
+
+app.get("/api/health", async (req, res) => {
+    try {
+        const count = await MongoDB.client.db().collection("SACH").countDocuments();
+        res.json({ ok: true, hasMongoUri: Boolean(process.env.MONGODB_URI), booksCount: count });
+    } catch (error) {
+        res.status(500).json({ ok: false, error: error.message });
     }
 });
 
