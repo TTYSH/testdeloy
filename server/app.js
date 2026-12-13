@@ -1,6 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const app = express();
+const config = require("./src/config/index");
+const MongoDB = require("./src/utils/mongodb.util");
 const usersRouter = require("./src/routes/user.route");
 const authRouter = require("./src/routes/auth.route");
 const bookRouter = require("./src/routes/book.route");
@@ -11,6 +13,16 @@ const requestRouter = require("./src/routes/request.route");
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+app.use(async (req, res, next) => {
+    try {
+        await MongoDB.connect(config.db.uri);
+        next();
+    } catch (error) {
+        console.error("Không thể kết nối đến MongoDB:", error);
+        res.status(500).json({ message: "Không thể kết nối cơ sở dữ liệu." });
+    }
+});
 
 app.use("/api/users", usersRouter);
 app.use("/api/books", bookRouter);
